@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Madrasa Result Checker</title>
+  <title>Madrasa Admin Portal – Mark Entry</title>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Malayalam:wght@300;400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -27,7 +27,7 @@
       color: var(--ink);
       min-height: 100vh;
       background-image:
-        radial-gradient(ellipse at 10% 0%,  rgba(200,146,42,0.12) 0%, transparent 55%),
+        radial-gradient(ellipse at 10% 0%, rgba(200,146,42,0.12) 0%, transparent 55%),
         radial-gradient(ellipse at 90% 100%, rgba(45,106,79,0.09) 0%, transparent 55%);
     }
 
@@ -44,7 +44,8 @@
       content: '';
       position: absolute; inset: 0;
       background: repeating-linear-gradient(
-        90deg, transparent, transparent 18px,
+        90deg,
+        transparent, transparent 18px,
         rgba(200,146,42,0.06) 18px, rgba(200,146,42,0.06) 19px
       );
     }
@@ -56,7 +57,12 @@
       display: block;
       margin-bottom: 6px;
     }
-    header h1 { font-family: 'Amiri', serif; font-size: 2rem; font-weight: 700; }
+    header h1 {
+      font-family: 'Amiri', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: .03em;
+    }
     header p {
       font-size: .82rem;
       opacity: .6;
@@ -70,7 +76,30 @@
       background: linear-gradient(90deg, transparent, var(--gold), var(--gold-lt), var(--gold), transparent);
     }
 
-    .wrapper { max-width: 760px; margin: 0 auto; padding: 36px 16px 64px; }
+    /* ── Main Card ── */
+    .wrapper { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
+
+    .card {
+      background: var(--parchment);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 6px 32px var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--gold-dk), var(--gold));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .card-header .icon { font-size: 1.6rem; }
+    .card-header h2 { font-family: 'Amiri', serif; font-size: 1.3rem; }
+    .card-header span.sub { font-size: .75rem; opacity: .75; display: block; font-family: 'DM Mono', monospace; }
+
+    .card-body { padding: 28px; }
 
     /* ── Config notice ── */
     .config-notice {
@@ -91,42 +120,35 @@
       font-size: .8rem;
     }
 
-    /* ── Search card ── */
-    .search-card {
-      background: var(--parchment);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 6px 32px var(--shadow);
-      overflow: hidden;
+    /* ── Section labels ── */
+    .section-label {
+      font-size: .7rem;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--gold-dk);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Form grid ── */
+    .field-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
       margin-bottom: 28px;
     }
-    .search-card-header {
-      background: linear-gradient(135deg, var(--gold-dk), var(--gold));
-      color: #fff;
-      padding: 16px 24px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .search-card-header h2 { font-family: 'Amiri', serif; font-size: 1.2rem; }
-
-    .search-body {
-      padding: 24px;
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 14px;
-      align-items: flex-end;
-    }
-    @media(max-width:560px){ .search-body { grid-template-columns:1fr; } }
+    @media(max-width:560px){ .field-group { grid-template-columns:1fr; } }
 
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field label {
-      font-size: .76rem;
+      font-size: .78rem;
       font-weight: 600;
       color: var(--gold-dk);
       letter-spacing: .04em;
     }
-    .field select {
+    .field input, .field select {
       border: 1.5px solid var(--border);
       border-radius: 7px;
       padding: 10px 13px;
@@ -134,550 +156,583 @@
       font-size: .9rem;
       background: #fff;
       color: var(--ink);
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(200,146,42,0.15);
+    }
+
+    /* ── Subjects grid ── */
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .subject-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+      position: relative;
+    }
+    .subject-card:focus-within {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(200,146,42,0.12);
+    }
+
+    .subject-card .subj-name {
+      font-size: .95rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .subject-card .subj-name::before {
+      content: '';
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background .2s;
+    }
+    .subject-card:focus-within .subj-name::before { background: var(--gold); }
+
+    .mark-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mark-input {
+      width: 68px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-family: 'DM Mono', monospace;
+      font-size: 1rem;
+      text-align: center;
+      color: var(--ink);
+      background: var(--parchment);
       outline: none;
       transition: border-color .2s;
-      cursor: pointer;
     }
-    .field select:focus { border-color: var(--gold); }
+    .mark-input:focus { border-color: var(--gold); background: #fff; }
+    .mark-denom { font-size: .78rem; color: #888; font-family: 'DM Mono', monospace; }
 
-    .btn-search {
-      padding: 11px 22px;
+    .grade-badge {
+      margin-left: auto;
+      font-size: .75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: .05em;
+      transition: all .2s;
+    }
+    .grade-A { background: #d1fae5; color: #065f46; }
+    .grade-B { background: #dbeafe; color: #1e40af; }
+    .grade-C { background: #fef3c7; color: #92400e; }
+    .grade-D { background: #fee2e2; color: #991b1b; }
+    .grade-F { background: #f3f4f6; color: #6b7280; }
+    .grade-empty { background: #f3f4f6; color: #9ca3af; }
+
+    /* ── Summary bar ── */
+    .summary-bar {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      padding: 16px 20px;
+      background: linear-gradient(135deg, rgba(200,146,42,0.07), rgba(45,106,79,0.05));
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .summary-item { text-align: center; flex: 1; min-width: 80px; }
+    .summary-item .val {
+      font-family: 'DM Mono', monospace;
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: var(--gold-dk);
+    }
+    .summary-item .lbl {
+      font-size: .68rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: #888;
+      margin-top: 2px;
+    }
+    .status-pass { color: var(--green) !important; }
+    .status-fail { color: var(--red) !important; }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 12px 28px;
       border-radius: 8px;
       border: none;
-      background: linear-gradient(135deg, var(--gold-dk), var(--gold));
-      color: #fff;
       font-family: 'Noto Sans Malayalam', sans-serif;
       font-size: .9rem;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 3px 12px rgba(139,96,16,.28);
       transition: all .2s;
-      white-space: nowrap;
-    }
-    .btn-search:hover { transform: translateY(-1px); box-shadow: 0 5px 18px rgba(139,96,16,.4); }
-    .btn-search:disabled { opacity: .6; cursor: not-allowed; transform: none; }
-
-    /* ── State messages ── */
-    .state-box {
-      text-align: center;
-      padding: 48px 20px;
-      color: #888;
-    }
-    .state-box .icon { font-size: 3rem; display: block; margin-bottom: 12px; }
-    .state-box p { font-size: .9rem; line-height: 1.6; }
-
-    /* ── Result card ── */
-    .result-card {
-      background: var(--parchment);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 6px 32px var(--shadow);
-      overflow: hidden;
-      animation: fadeUp .4s ease;
-    }
-    @keyframes fadeUp {
-      from { opacity:0; transform:translateY(16px); }
-      to   { opacity:1; transform:translateY(0); }
-    }
-
-    /* Result header */
-    .result-header {
-      background: var(--ink);
-      color: var(--gold-lt);
-      padding: 24px 28px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      position: relative;
-      overflow: hidden;
+      gap: 8px;
     }
-    .result-header::before {
-      content: '';
-      position: absolute; inset: 0;
-      background: repeating-linear-gradient(
-        45deg, transparent, transparent 12px,
-        rgba(200,146,42,0.04) 12px, rgba(200,146,42,0.04) 13px
-      );
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold-dk), var(--gold));
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(139,96,16,0.3);
     }
-    .result-name h2 {
-      font-family: 'Amiri', serif;
-      font-size: 1.6rem;
-      font-weight: 700;
-    }
-    .result-name .class-tag {
-      display: inline-block;
-      background: rgba(200,146,42,0.25);
-      border: 1px solid var(--gold);
-      color: var(--gold-lt);
-      padding: 2px 10px;
-      border-radius: 20px;
-      font-size: .74rem;
-      font-family: 'DM Mono', monospace;
-      margin-top: 4px;
-    }
-
-    .status-pill {
-      padding: 8px 22px;
-      border-radius: 30px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      letter-spacing: .06em;
-      font-family: 'DM Mono', monospace;
-      z-index: 1;
-    }
-    .pill-pass { background: var(--green); color: #fff; }
-    .pill-fail { background: var(--red);   color: #fff; }
-
-    /* Stats strip */
-    .stats-strip {
-      display: flex;
-      border-bottom: 1px solid var(--border);
-    }
-    .stat {
-      flex: 1;
-      text-align: center;
-      padding: 16px 8px;
-      border-right: 1px solid var(--border);
-    }
-    .stat:last-child { border-right: none; }
-    .stat .val {
-      font-family: 'DM Mono', monospace;
-      font-size: 1.35rem;
-      font-weight: 500;
-      color: var(--gold-dk);
-    }
-    .stat .lbl {
-      font-size: .66rem;
-      text-transform: uppercase;
-      letter-spacing: .1em;
-      color: #999;
-      margin-top: 2px;
-    }
-
-    /* Marks table */
-    .marks-wrap { padding: 24px 28px; }
-    .marks-table-title {
-      font-family: 'DM Mono', monospace;
-      font-size: .7rem;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--gold-dk);
-      margin-bottom: 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .marks-table { width: 100%; border-collapse: collapse; }
-    .marks-table thead th {
-      background: var(--ink);
-      color: var(--gold-lt);
-      padding: 9px 16px;
-      text-align: left;
-      font-family: 'DM Mono', monospace;
-      font-size: .72rem;
-      letter-spacing: .06em;
-    }
-    .marks-table thead th:last-child { text-align: center; }
-    .marks-table tbody tr:nth-child(even) { background: rgba(200,146,42,0.04); }
-    .marks-table tbody td {
-      padding: 11px 16px;
-      border-bottom: 1px solid rgba(212,180,131,0.4);
-      font-size: .88rem;
-    }
-
-    .mark-cell {
-      font-family: 'DM Mono', monospace;
-      font-size: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .mark-num { font-weight: 500; }
-    .mark-of  { font-size: .72rem; color: #aaa; }
-
-    /* Progress bar */
-    .mark-bar-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .mark-bar {
-      flex: 1;
-      height: 6px;
-      background: #e5d9bf;
-      border-radius: 3px;
-      overflow: hidden;
-    }
-    .mark-bar-fill {
-      height: 100%;
-      border-radius: 3px;
-      transition: width .5s ease;
-    }
-    .fill-A { background: linear-gradient(90deg, #52b788, #2d6a4f); }
-    .fill-B { background: linear-gradient(90deg, #60a5fa, #1d4ed8); }
-    .fill-C { background: linear-gradient(90deg, #fcd34d, #d97706); }
-    .fill-D { background: linear-gradient(90deg, #f87171, #dc2626); }
-    .fill-F { background: #d1d5db; }
-
-    .grade-chip {
-      display: inline-block;
-      min-width: 36px;
-      text-align: center;
-      padding: 3px 8px;
-      border-radius: 20px;
-      font-size: .72rem;
-      font-weight: 700;
-      font-family: 'DM Mono', monospace;
-    }
-    .chip-A  { background: #d1fae5; color: #065f46; }
-    .chip-B  { background: #dbeafe; color: #1e40af; }
-    .chip-C  { background: #fef3c7; color: #92400e; }
-    .chip-D  { background: #fee2e2; color: #991b1b; }
-    .chip-F  { background: #f3f4f6; color: #6b7280; }
-
-    .fail-flag {
-      font-size: .68rem;
-      color: var(--red);
-      font-family: 'DM Mono', monospace;
-      margin-left: 4px;
-    }
-
-    /* Footer / print row */
-    .result-footer {
-      padding: 16px 28px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: rgba(200,146,42,0.04);
-    }
-    .timestamp {
-      font-family: 'DM Mono', monospace;
-      font-size: .72rem;
-      color: #aaa;
-    }
-    .btn-print {
-      padding: 9px 20px;
-      border-radius: 7px;
-      border: 1.5px solid var(--border);
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 5px 18px rgba(139,96,16,0.4); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
       background: transparent;
       color: var(--gold-dk);
-      font-family: 'Noto Sans Malayalam', sans-serif;
-      font-size: .82rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: background .2s;
+      border: 1.5px solid var(--border);
     }
-    .btn-print:hover { background: var(--cream); }
+    .btn-secondary:hover { background: var(--cream); }
 
-    /* Spinner */
-    .spin {
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      padding: 14px 22px;
+      border-radius: 10px;
+      font-size: .88rem;
+      font-weight: 600;
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(0,0,0,.25);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all .35s cubic-bezier(.34,1.56,.64,1);
+      z-index: 999;
+      max-width: 320px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.success { background: var(--green); }
+    #toast.error   { background: var(--red); }
+    #toast.info    { background: var(--gold-dk); }
+
+    /* ── Loading spinner ── */
+    .spinner {
       display: inline-block;
-      width: 18px; height: 18px;
-      border: 2.5px solid rgba(255,255,255,.3);
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.4);
       border-top-color: #fff;
       border-radius: 50%;
       animation: spin .7s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    @media print {
-      header, .config-notice, .search-card, .result-footer { display: none !important; }
-      body { background: #fff; }
-      .result-card { box-shadow: none; border: 1px solid #ccc; }
+    /* ── Submitted records table ── */
+    .records-section { margin-top: 40px; }
+    .records-section h3 {
+      font-family: 'Amiri', serif;
+      font-size: 1.15rem;
+      color: var(--gold-dk);
+      margin-bottom: 14px;
     }
+    .records-table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .8rem;
+    }
+    thead th {
+      background: var(--ink);
+      color: var(--gold-lt);
+      padding: 9px 12px;
+      text-align: left;
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: .06em;
+      white-space: nowrap;
+    }
+    tbody tr:nth-child(even) { background: rgba(200,146,42,0.05); }
+    tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--red);
+      cursor: pointer;
+      font-size: .85rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .del-btn:hover { background: #fee2e2; }
   </style>
 </head>
 <body>
 
 <header>
   <span class="arabic-deco">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</span>
-  <h1>Madrasa Result Checker</h1>
-  <p>Student Examination Results · Public Portal</p>
+  <h1>Madrasa Admin Portal</h1>
+  <p>Mark Entry &amp; Student Management Dashboard</p>
 </header>
 <div class="gold-rule"></div>
 
 <div class="wrapper">
 
+  <!-- Config notice -->
   <div class="config-notice">
-    ⚙️ <strong>Setup Required:</strong> Replace <code>PASTE_YOUR_SHEET_JSON_URL_HERE</code> in the script below with your
-    Google Apps Script Web App URL (GET endpoint) that returns student JSON data.
+    ⚙️ <strong>Setup Required:</strong> Replace <code>PASTE_YOUR_APPS_SCRIPT_URL_HERE</code> in the JavaScript below with your
+    Google Apps Script Web App URL. Sheet columns: <code>Timestamp | Name | Class | ഖുർആൻ | സംസ്കാരം | അനുഷ്ഠാനം | ചരിത്രം | അറബി | ബാലപാഠം | Total | Grade | Status</code>
   </div>
 
-  <!-- Search card -->
-  <div class="search-card">
-    <div class="search-card-header">
-      <span>🔍</span>
-      <h2>Find Student Result</h2>
-    </div>
-    <div class="search-body">
-      <div class="field">
-        <label for="selClass">Select Class</label>
-        <select id="selClass" onchange="onClassChange()">
-          <option value="">— Select Class —</option>
-          <option>1st Standard</option>
-          <option>2nd Standard</option>
-          <option>3rd Standard</option>
-          <option>4th Standard</option>
-          <option>5th Standard</option>
-          <option>6th Standard</option>
-          <option>7th Standard</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="selName">Select Student</label>
-        <select id="selName" disabled>
-          <option value="">— Select Class First —</option>
-        </select>
-      </div>
-      <button class="btn-search" id="searchBtn" onclick="showResult()">View Result</button>
-    </div>
-  </div>
-
-  <!-- Result area -->
-  <div id="resultArea">
-    <div class="state-box">
+  <div class="card">
+    <div class="card-header">
       <span class="icon">📋</span>
-      <p>Select a class and student name above<br />to view their examination result card.</p>
+      <div>
+        <h2>Student Mark Entry Form</h2>
+        <span class="sub">All marks are out of 50 · Leave blank to skip a subject</span>
+      </div>
+    </div>
+
+    <div class="card-body">
+
+      <!-- Student Info -->
+      <div class="section-label">Student Information</div>
+      <div class="field-group">
+        <div class="field">
+          <label for="studentName">Student Name *</label>
+          <input type="text" id="studentName" placeholder="Enter full name…" required />
+        </div>
+        <div class="field">
+          <label for="studentClass">Class *</label>
+          <select id="studentClass">
+            <option value="">— Select Class —</option>
+            <option>1st Standard</option>
+            <option>2nd Standard</option>
+            <option>3rd Standard</option>
+            <option>4th Standard</option>
+            <option>5th Standard</option>
+            <option>6th Standard</option>
+            <option>7th Standard</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Subjects -->
+      <div class="section-label">Subject Marks <span style="font-weight:400;opacity:.6">(out of 50 each — leave blank to skip)</span></div>
+      <div class="subjects-grid" id="subjectsGrid"></div>
+
+      <!-- Summary -->
+      <div class="section-label">Summary</div>
+      <div class="summary-bar">
+        <div class="summary-item">
+          <div class="val" id="sumEntered">0</div>
+          <div class="lbl">Subjects Entered</div>
+        </div>
+        <div class="summary-item">
+          <div class="val" id="sumTotal">—</div>
+          <div class="lbl">Total Marks</div>
+        </div>
+        <div class="summary-item">
+          <div class="val" id="sumMax">—</div>
+          <div class="lbl">Max Marks</div>
+        </div>
+        <div class="summary-item">
+          <div class="val" id="sumPct">—</div>
+          <div class="lbl">Percentage</div>
+        </div>
+        <div class="summary-item">
+          <div class="val" id="sumGrade">—</div>
+          <div class="lbl">Overall Grade</div>
+        </div>
+        <div class="summary-item">
+          <div class="val" id="sumStatus">—</div>
+          <div class="lbl">Status</div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="btn-row">
+        <button class="btn btn-primary" id="submitBtn" onclick="submitData()">
+          <span id="submitIcon">📤</span>
+          <span id="submitText">Submit to Google Sheet</span>
+        </button>
+        <button class="btn btn-secondary" onclick="resetForm()">🔄 Reset Form</button>
+      </div>
+
+    </div><!-- /card-body -->
+  </div><!-- /card -->
+
+  <!-- Session records -->
+  <div class="records-section" id="recordsSection" style="display:none">
+    <h3>📁 This Session's Entries</h3>
+    <div class="records-table-wrap">
+      <table id="recordsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Class</th>
+            <th>Subjects</th>
+            <th>Total</th>
+            <th>Grade</th>
+            <th>Status</th>
+            <th>Time</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody"></tbody>
+      </table>
     </div>
   </div>
 
-</div>
+</div><!-- /wrapper -->
+
+<div id="toast"></div>
 
 <script>
 // ══════════════════════════════════════════════════
-//  CONFIGURATION
+//  CONFIGURATION — Replace with your Apps Script URL
 // ══════════════════════════════════════════════════
-const DATA_URL = "https://script.google.com/macros/s/AKfycbzmNc64dRBwNLwwWcU7sMCT9tcAvi-vXOc_-W76QUzqgxf29FDbBE0eVypQpGU_Hgtwsg/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmNc64dRBwNLwwWcU7sMCT9tcAvi-vXOc_-W76QUzqgxf29FDbBE0eVypQpGU_Hgtwsg/exec";
 
-// ── DEMO DATA (remove once connected to live Sheet) ──
-const DEMO_DATA = [
-  {
-    name: "Amina Fathima", class: "3rd Standard", timestamp: "2025-07-01T09:30:00Z",
-    subjects: [
-      { label: "ഖുർആൻ",    mark: "44" },
-      { label: "സംസ്കാരം",  mark: "38" },
-      { label: "ചരിത്രം",   mark: "42" },
-      { label: "അറബി",     mark: "30" }
-    ],
-    total: 154, max: 200, percentage: 77, grade: "B+", status: "PASS"
-  },
-  {
-    name: "Ibrahim Hassan", class: "3rd Standard", timestamp: "2025-07-01T10:15:00Z",
-    subjects: [
-      { label: "ഖുർആൻ",    mark: "36" },
-      { label: "അനുഷ്ഠാനം", mark: "18" },
-      { label: "ബാലപാഠം",  mark: "28" }
-    ],
-    total: 82, max: 150, percentage: 55, grade: "C", status: "FAIL"
-  },
-  {
-    name: "Zainab Salim", class: "2nd Standard", timestamp: "2025-07-01T11:00:00Z",
-    subjects: [
-      { label: "ഖുർആൻ",    mark: "48" },
-      { label: "സംസ്കാരം",  mark: "45" },
-      { label: "ബാലപാഠം",  mark: "46" }
-    ],
-    total: 139, max: 150, percentage: 93, grade: "A+", status: "PASS"
-  }
+// ══════════════════════════════════════════════════
+//  Subject definitions
+// ══════════════════════════════════════════════════
+const SUBJECTS = [
+  { key: "quran",    label: "ഖുർആൻ",    emoji: "📖" },
+  { key: "culture",  label: "സംസ്കാരം",  emoji: "🌿" },
+  { key: "rituals",  label: "അനുഷ്ഠാനം", emoji: "🕌" },
+  { key: "history",  label: "ചരിത്രം",   emoji: "📜" },
+  { key: "arabic",   label: "അറബി",     emoji: "✍️" },
+  { key: "basics",   label: "ബാലപാഠം",  emoji: "🔤" }
 ];
+const MAX_PER_SUBJECT = 50;
+const PASS_MARK = 20; // 40% of 50
 
-let allStudents = [];
-
-// ── Load data on page start ──
-async function loadData() {
-  try {
-    if (DATA_URL === "PASTE_YOUR_SHEET_JSON_URL_HERE") {
-      allStudents = DEMO_DATA;
-    } else {
-      const res  = await fetch(DATA_URL);
-      const json = await res.json();
-      allStudents = json;
-    }
-  } catch (e) {
-    console.error("Failed to load data:", e);
-    allStudents = DEMO_DATA;
-  }
-}
-
-// ── Class changed: populate name dropdown ──
-function onClassChange() {
-  const cls = document.getElementById("selClass").value;
-  const sel = document.getElementById("selName");
-  sel.innerHTML = '<option value="">— Select Student —</option>';
-
-  if (!cls) { sel.disabled = true; return; }
-
-  const filtered = allStudents.filter(s => s.class === cls);
-  if (filtered.length === 0) {
-    sel.innerHTML = '<option value="">No results found for this class</option>';
-    sel.disabled = true;
-    return;
-  }
-
-  // Sort alphabetically
-  filtered.sort((a,b) => a.name.localeCompare(b.name));
-  filtered.forEach(s => {
-    const opt = document.createElement("option");
-    opt.value = s.name;
-    opt.textContent = s.name;
-    sel.appendChild(opt);
-  });
-  sel.disabled = false;
-}
-
-// ── Grade helpers ──
-function getSubjGrade(mark) {
+// Grade function (per subject)
+function getGrade(mark) {
+  if (mark === null || mark === "") return { g: "—", cls: "grade-empty" };
   const m = Number(mark);
-  if (m >= 45) return "A+";
-  if (m >= 40) return "A";
-  if (m >= 35) return "B+";
-  if (m >= 30) return "B";
-  if (m >= 25) return "C";
-  if (m >= 20) return "D";
+  if (m >= 45) return { g: "A+", cls: "grade-A" };
+  if (m >= 40) return { g: "A",  cls: "grade-A" };
+  if (m >= 35) return { g: "B+", cls: "grade-B" };
+  if (m >= 30) return { g: "B",  cls: "grade-B" };
+  if (m >= 25) return { g: "C",  cls: "grade-C" };
+  if (m >= 20) return { g: "D",  cls: "grade-D" };
+  return { g: "F", cls: "grade-F" };
+}
+
+// Overall grade from percentage
+function overallGrade(pct) {
+  if (pct >= 90) return "A+";
+  if (pct >= 80) return "A";
+  if (pct >= 70) return "B+";
+  if (pct >= 60) return "B";
+  if (pct >= 50) return "C";
+  if (pct >= 40) return "D";
   return "F";
 }
-function gradeChipClass(g) {
-  if (g.startsWith("A")) return "chip-A";
-  if (g.startsWith("B")) return "chip-B";
-  if (g === "C")          return "chip-C";
-  if (g === "D")          return "chip-D";
-  return "chip-F";
-}
-function fillClass(g) {
-  if (g.startsWith("A")) return "fill-A";
-  if (g.startsWith("B")) return "fill-B";
-  if (g === "C")          return "fill-C";
-  if (g === "D")          return "fill-D";
-  return "fill-F";
-}
-const PASS_MARK = 20;
 
-// ── Show result card ──
-function showResult() {
-  const cls  = document.getElementById("selClass").value;
-  const name = document.getElementById("selName").value;
+// ── Build subject cards ──
+const grid = document.getElementById("subjectsGrid");
+SUBJECTS.forEach(subj => {
+  const card = document.createElement("div");
+  card.className = "subject-card";
+  card.innerHTML = `
+    <div class="subj-name">${subj.emoji} ${subj.label}</div>
+    <div class="mark-row">
+      <input
+        class="mark-input"
+        type="number"
+        id="mark_${subj.key}"
+        min="0" max="50"
+        placeholder="—"
+        oninput="onMarkChange('${subj.key}', this)"
+      />
+      <span class="mark-denom">/ 50</span>
+      <span class="grade-badge grade-empty" id="grade_${subj.key}">—</span>
+    </div>
+  `;
+  grid.appendChild(card);
+});
 
-  if (!cls || !name) {
-    document.getElementById("resultArea").innerHTML = `
-      <div class="state-box">
-        <span class="icon">⚠️</span>
-        <p>Please select both a class and a student name.</p>
-      </div>`;
-    return;
+// ── Update grade badge on input ──
+function onMarkChange(key, input) {
+  let val = input.value.trim();
+  if (val !== "") {
+    let n = Math.min(50, Math.max(0, Number(val)));
+    input.value = n;
+    val = n;
   }
-
-  const student = allStudents.find(s => s.class === cls && s.name === name);
-  if (!student) {
-    document.getElementById("resultArea").innerHTML = `
-      <div class="state-box">
-        <span class="icon">❌</span>
-        <p>No result found for <strong>${name}</strong> in <strong>${cls}</strong>.<br/>
-        The result may not have been entered yet.</p>
-      </div>`;
-    return;
-  }
-
-  // Only subjects with marks entered
-  const enteredSubjects = student.subjects.filter(s => s.mark !== "" && s.mark !== null && s.mark !== undefined);
-
-  // Build rows
-  const rows = enteredSubjects.map(s => {
-    const g    = getSubjGrade(s.mark);
-    const pct  = Math.round((Number(s.mark) / 50) * 100);
-    const fail = Number(s.mark) < PASS_MARK;
-    return `
-      <tr>
-        <td>${s.label}</td>
-        <td>
-          <div class="mark-bar-wrap">
-            <div class="mark-bar">
-              <div class="mark-bar-fill ${fillClass(g)}" style="width:${pct}%"></div>
-            </div>
-            <div class="mark-cell">
-              <span class="mark-num">${s.mark}</span>
-              <span class="mark-of">/ 50</span>
-              ${fail ? '<span class="fail-flag">✗</span>' : ''}
-            </div>
-          </div>
-        </td>
-        <td style="text-align:center"><span class="grade-chip ${gradeChipClass(g)}">${g}</span></td>
-      </tr>`;
-  }).join("");
-
-  const ts = student.timestamp
-    ? new Date(student.timestamp).toLocaleString("en-IN", { dateStyle:"medium", timeStyle:"short" })
-    : "—";
-
-  const passClass = student.status === "PASS" ? "pill-pass" : "pill-fail";
-
-  document.getElementById("resultArea").innerHTML = `
-    <div class="result-card">
-
-      <div class="result-header">
-        <div class="result-name">
-          <h2>${student.name}</h2>
-          <span class="class-tag">${student.class}</span>
-        </div>
-        <div class="status-pill ${passClass}">${student.status}</div>
-      </div>
-
-      <div class="stats-strip">
-        <div class="stat">
-          <div class="val">${enteredSubjects.length}</div>
-          <div class="lbl">Subjects</div>
-        </div>
-        <div class="stat">
-          <div class="val">${student.total} / ${student.max}</div>
-          <div class="lbl">Total Marks</div>
-        </div>
-        <div class="stat">
-          <div class="val">${student.percentage}%</div>
-          <div class="lbl">Percentage</div>
-        </div>
-        <div class="stat">
-          <div class="val">${student.grade}</div>
-          <div class="lbl">Overall Grade</div>
-        </div>
-      </div>
-
-      <div class="marks-wrap">
-        <div class="marks-table-title">Subject-wise Marks</div>
-        <table class="marks-table">
-          <thead>
-            <tr>
-              <th>Subject</th>
-              <th>Marks</th>
-              <th style="text-align:center">Grade</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-
-        ${enteredSubjects.some(s => Number(s.mark) < PASS_MARK)
-          ? `<p style="margin-top:14px;font-size:.78rem;color:var(--red);font-family:'DM Mono',monospace">
-               ✗ Subjects marked with ✗ are below the pass mark (20 / 50)
-             </p>`
-          : ''}
-      </div>
-
-      <div class="result-footer">
-        <span class="timestamp">🕐 Result entered: ${ts}</span>
-        <button class="btn-print" onclick="window.print()">🖨️ Print / Save PDF</button>
-      </div>
-
-    </div>`;
+  const badge = document.getElementById(`grade_${key}`);
+  const { g, cls } = getGrade(val === "" ? null : val);
+  badge.textContent = g;
+  badge.className = `grade-badge ${cls}`;
+  updateSummary();
 }
 
-// ── Init ──
-loadData();
+// ── Update summary bar ──
+function updateSummary() {
+  let entered = 0, total = 0, failCount = 0;
+  SUBJECTS.forEach(s => {
+    const v = document.getElementById(`mark_${s.key}`).value.trim();
+    if (v !== "") {
+      entered++;
+      const n = Number(v);
+      total += n;
+      if (n < PASS_MARK) failCount++;
+    }
+  });
+  const max = entered * MAX_PER_SUBJECT;
+  const pct = entered > 0 ? Math.round((total / max) * 100) : null;
+  const grade = pct !== null ? overallGrade(pct) : "—";
+  const pass  = entered > 0 ? (failCount === 0 ? "PASS" : "FAIL") : "—";
+
+  document.getElementById("sumEntered").textContent = entered;
+  document.getElementById("sumTotal").textContent   = entered > 0 ? total : "—";
+  document.getElementById("sumMax").textContent     = entered > 0 ? max   : "—";
+  document.getElementById("sumPct").textContent     = pct !== null ? pct + "%" : "—";
+  document.getElementById("sumGrade").textContent   = grade;
+
+  const statusEl = document.getElementById("sumStatus");
+  statusEl.textContent = pass;
+  statusEl.className   = pass === "PASS" ? "val status-pass" : pass === "FAIL" ? "val status-fail" : "val";
+}
+
+// ── Session records ──
+let sessionRecords = [];
+
+function addToSessionTable(record) {
+  sessionRecords.unshift(record);
+  const body = document.getElementById("recordsBody");
+  document.getElementById("recordsSection").style.display = "block";
+
+  const entered = record.subjects.filter(s => s.mark !== "").length;
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td>${sessionRecords.length}</td>
+    <td><strong>${record.name}</strong></td>
+    <td>${record.cls}</td>
+    <td>${entered} subject${entered !== 1 ? "s" : ""}</td>
+    <td>${record.total}</td>
+    <td>${record.grade}</td>
+    <td style="color:${record.status==='PASS'?'var(--green)':'var(--red)'}"><strong>${record.status}</strong></td>
+    <td style="font-family:'DM Mono',monospace;font-size:.72rem">${record.time}</td>
+    <td><button class="del-btn" title="Remove">✕</button></td>
+  `;
+  row.querySelector(".del-btn").onclick = () => row.remove();
+  body.insertBefore(row, body.firstChild);
+}
+
+// ── Submit ──
+async function submitData() {
+  const name = document.getElementById("studentName").value.trim();
+  const cls  = document.getElementById("studentClass").value;
+
+  if (!name) { showToast("Please enter the student name.", "error"); return; }
+  if (!cls)  { showToast("Please select the class.", "error"); return; }
+
+  // Collect marks
+  let subjects = [];
+  let hasAny   = false;
+  let failCount = 0, total = 0, entered = 0;
+
+  SUBJECTS.forEach(s => {
+    const v = document.getElementById(`mark_${s.key}`).value.trim();
+    subjects.push({ label: s.label, mark: v });
+    if (v !== "") {
+      hasAny = true;
+      const n = Number(v);
+      total  += n;
+      entered++;
+      if (n < PASS_MARK) failCount++;
+    }
+  });
+
+  if (!hasAny) { showToast("Enter at least one subject mark.", "error"); return; }
+
+  const max    = entered * MAX_PER_SUBJECT;
+  const pct    = Math.round((total / max) * 100);
+  const grade  = overallGrade(pct);
+  const status = failCount === 0 ? "PASS" : "FAIL";
+  const now    = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+  // Build payload
+  const payload = {
+    name, class: cls,
+    subjects,   // [{label, mark}]
+    total, max, percentage: pct, grade, status,
+    timestamp: new Date().toISOString()
+  };
+
+  // Show loading
+  const btn  = document.getElementById("submitBtn");
+  const icon = document.getElementById("submitIcon");
+  const txt  = document.getElementById("submitText");
+  btn.disabled = true;
+  icon.innerHTML = '<span class="spinner"></span>';
+  txt.textContent = "Submitting…";
+
+  try {
+    if (APPS_SCRIPT_URL === "https://script.google.com/macros/s/AKfycbzmNc64dRBwNLwwWcU7sMCT9tcAvi-vXOc_-W76QUzqgxf29FDbBE0eVypQpGU_Hgtwsg/exec") {
+      // Demo mode — simulate success
+      await new Promise(r => setTimeout(r, 1200));
+      showToast(`✅ ${name}'s marks saved! (Demo mode — connect your Sheet to persist data)`, "success");
+    } else {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("Network response was not ok");
+      showToast(`✅ ${name}'s marks submitted successfully!`, "success");
+    }
+    addToSessionTable({ name, cls, subjects, total, grade, status, time: now });
+    resetForm();
+  } catch (err) {
+    showToast("❌ Submission failed. Check your Apps Script URL.", "error");
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    icon.textContent = "📤";
+    txt.textContent  = "Submit to Google Sheet";
+  }
+}
+
+function resetForm() {
+  document.getElementById("studentName").value = "";
+  document.getElementById("studentClass").value = "";
+  SUBJECTS.forEach(s => {
+    const inp = document.getElementById(`mark_${s.key}`);
+    inp.value = "";
+    const badge = document.getElementById(`grade_${s.key}`);
+    badge.textContent = "—";
+    badge.className   = "grade-badge grade-empty";
+  });
+  updateSummary();
+}
+
+// ── Toast ──
+let toastTimer;
+function showToast(msg, type = "info") {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className   = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = type; }, 3800);
+}
+
+// Init
+updateSummary();
 </script>
 
 </body>
