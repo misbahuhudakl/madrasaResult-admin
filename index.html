@@ -503,7 +503,7 @@
 // ══════════════════════════════════════════════════
 //  CONFIGURATION — Replace with your Apps Script URL
 // ══════════════════════════════════════════════════
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmNc64dRBwNLwwWcU7sMCT9tcAvi-vXOc_-W76QUzqgxf29FDbBE0eVypQpGU_Hgtwsg/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxH6nBcuuf0uG3cHSeh-LniLeLKp_PsreXQP04p5zndHybHU2MRgU4_bGWC5tojGHHt3g/exec";
 
 // ══════════════════════════════════════════════════
 //  Subject definitions
@@ -684,7 +684,7 @@ async function submitData() {
   txt.textContent = "Submitting…";
 
   try {
-    if (APPS_SCRIPT_URL === "https://script.google.com/macros/s/AKfycbzmNc64dRBwNLwwWcU7sMCT9tcAvi-vXOc_-W76QUzqgxf29FDbBE0eVypQpGU_Hgtwsg/exec") {
+    if (APPS_SCRIPT_URL === "https://script.google.com/macros/s/AKfycbxH6nBcuuf0uG3cHSeh-LniLeLKp_PsreXQP04p5zndHybHU2MRgU4_bGWC5tojGHHt3g/exec") {
       // Demo mode — simulate success
       await new Promise(r => setTimeout(r, 1200));
       showToast(`✅ ${name}'s marks saved! (Demo mode — connect your Sheet to persist data)`, "success");
